@@ -1,0 +1,34 @@
+[
+  {
+    "nome": "Favela Amarela",
+    "tipo": "curta",
+    "horas": 70.0,
+    "valor": 1500.0,
+    "periodo": "2024-08",
+    "status": "Concluído"
+  },
+  {
+    "nome": "Dura na Queda!",
+    "tipo": "documentário",
+    "horas": 30.0,
+    "valor": 500.0,
+    "periodo": "2024-10",
+    "status": "Concluído"
+  },
+  {
+    "nome": "Revelação",
+    "tipo": "curta",
+    "horas": 25.0,
+    "valor": 900.0,
+    "periodo": "2025-02",
+    "status": "Concluído"
+  },
+  {
+    "nome": "Longa Independente Horizonte",
+    "tipo": "longa-metragem",
+    "horas": 120.0,
+    "valor": 5400.0,
+    "periodo": "2026-11",
+    "status": "Em Fila"
+  }
+]

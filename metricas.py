@@ -1,14 +1,7 @@
 def classificar_projeto(valor, limite_medio=500, limite_alto=1000):
     """
     Classifica um projeto com base no valor recebido.
-
-    Parâmetros:
-        valor (float): Valor recebido pelo projeto.
-        limite_medio (float): Limite para classificação de médio valor.
-        limite_alto (float): Limite para classificação de alto valor.
-
-    Retorno:
-        str: Classificação do projeto.
+    Complexidade de Tempo: O(1) | Complexidade de Espaço: O(1)
     """
     if valor >= limite_alto:
         return "Projeto de alto valor"
@@ -20,92 +13,91 @@ def classificar_projeto(valor, limite_medio=500, limite_alto=1000):
 
 def calcular_faturamento(projetos):
     """
-    Calcula o valor total recebido pelos projetos.
-
-    Parâmetros:
-        projetos (list): Lista de projetos cadastrados.
-
-    Retorno:
-        float: Soma dos valores recebidos.
+    Calcula o faturamento total acumulado.
+    Complexidade de Tempo: O(n) | Complexidade de Espaço: O(1)
     """
-
-    total = 0
-
-    for projeto in projetos:
-        total += projeto[3]
-
-    return total
+    return sum(p["valor"] for p in projetos)
 
 
 def calcular_total_horas(projetos):
     """
     Calcula o total de horas trabalhadas em todos os projetos.
-
-    Parâmetros: 
-        projetos (list): lista de projetos cadastrados, onde cada projeto é representado por uma lista contendo informações como nome, tipo, horas trabalhadas, valor recebido e classificação.
-    
-    Retorno:
-        float: Soma das horas trabalhadas.
+    Complexidade de Tempo: O(n) | Complexidade de Espaço: O(1)
     """
-
-    total_horas = 0
-
-    for projeto in projetos:
-        total_horas += projeto[2]  # As horas trabalhadas estão na posição 2 da lista do projeto
-
-    return total_horas
+    return sum(p["horas"] for p in projetos)
 
 
 def calcular_valor_medio(projetos):
     """
-    Calcula o valor médio recebido por projeto.
-    
-    Parâmetros:
-        projetos (list): lista de projetos cadastrados, onde cada projeto é representado por uma lista contendo informações como nome, tipo, horas trabalhadas, valor recebido e classificação.
-    
-    Retorno:
-        float: Valor médio recebido por projeto.
+    Calcula o ticket médio por projeto.
+    Complexidade de Tempo: O(n) | Complexidade de Espaço: O(1)
     """
-    if len(projetos) == 0:
-        return 0
+    if not projetos:
+        return 0.0
+    return calcular_faturamento(projetos) / len(projetos)
 
-    faturamento_total = calcular_faturamento(projetos)
-
-    return faturamento_total / len(projetos)
 
 def somar_horas_avulsas(*horas):
     """
     Soma qualquer quantidade de horas passadas como argumentos posicionais variáveis (*args).
-
-    Parâmetros:
-        *horas (float): Sequência de horas de projetos avulsos.
-
-    Retorno:
-        float: Soma total das horas passadas.
+    Complexidade de Tempo: O(k), onde k é a quantidade de argumentos | Espaço: O(1)
     """
-    total = 0.0
-    for h in horas:
-        total += h
-    return total
+    return sum(horas)
 
 
 def gerar_painel_indicadores(faturamento, total_horas, valor_medio, **metadados):
     """
     Consolida os indicadores de desempenho e aceita metadados arbitrários (**kwargs).
-
-    Parâmetros:
-        faturamento (float): Faturamento total acumulado.
-        total_horas (float): Total de horas registradas.
-        valor_medio (float): Ticket médio por projeto.
-        **metadados: Dados opcionais contextuais (ex: produtora, ano, responsavel).
-
-    Retorno:
-        dict: Dicionário contendo os indicadores e os metadados informados.
+    Complexidade de Tempo: O(m), onde m é o número de metadados | Espaço: O(m)
     """
-    painel = {
+    return {
         "faturamento_total": faturamento,
         "total_horas": total_horas,
         "valor_medio_projeto": valor_medio,
         "metadados": metadados
     }
-    return painel
+
+
+def analisar_evolucao_temporal(projetos):
+    """
+    Agrupa o faturamento por período (AAAA-MM), ordena cronologicamente e calcula
+    a variação percentual entre períodos consecutivos.
+    Complexidade de Tempo: O(n + p log p), onde n é o total de projetos e p é o total de períodos únicos.
+    Complexidade de Espaço: O(p)
+    """
+    faturamento_por_periodo = {}
+    for p in projetos:
+        periodo = p["periodo"]
+        faturamento_por_periodo[periodo] = faturamento_por_periodo.get(periodo, 0.0) + p["valor"]
+
+    periodos_ordenados = sorted(faturamento_por_periodo.keys())
+    relatorio_temporal = []
+    valor_anterior = None
+
+    for periodo in periodos_ordenados:
+        valor_atual = faturamento_por_periodo[periodo]
+        if valor_anterior is None or valor_anterior == 0:
+            variacao_pct = None
+        else:
+            variacao_pct = ((valor_atual - valor_anterior) / valor_anterior) * 100
+
+        relatorio_temporal.append({
+            "periodo": periodo,
+            "faturamento": valor_atual,
+            "variacao_percentual": variacao_pct
+        })
+        valor_anterior = valor_atual
+
+    return relatorio_temporal
+
+
+def agrupar_por_tipo(projetos):
+    """
+    Agrupa o faturamento total por categoria/tipo de projeto audiovisual.
+    Complexidade de Tempo: O(n) | Complexidade de Espaço: O(t), onde t é o número de tipos distintos.
+    """
+    totais_tipo = {}
+    for p in projetos:
+        tipo = p["tipo"]
+        totais_tipo[tipo] = totais_tipo.get(tipo, 0.0) + p["valor"]
+    return totais_tipo
